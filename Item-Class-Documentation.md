@@ -21,6 +21,14 @@ ScriptableObject, can be created from W/Item
 
 ## Pickup
 
+## PickupSpawner
+
+## RoundSpawnerTools
+Spawns tools in patrol points, possible spawns assigned by populate, never used
+## RoundArtifactSpawner
+Spawns artifacts in patrol points, possible spawns assigned in prefab
+## ArtifactSpawner
+
 # ShopHandler
 
 ## ShopItem
