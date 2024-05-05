@@ -1,21 +1,33 @@
 # ItemInstance
 Every item is composed of a prefab with an `ItemInstance` component, the Item and Item Body properties shouldn't and do not need to be set as they will be set in-game automatically.  
-The prefab also requires a `GameObject` under it with a HandGizmo component, the game object's rotation and position will dictate the rotation and position of the player's hand.  
+The prefab also requires a `GameObject` under it with a `HandGizmo` component, the game object's rotation and position will dictate the rotation and position of the player's hand.  
+Do not forget to include your `ItemInstanceBehaviour` component under your prefab.  
 Aside from the prefab, an item needs an `Item` `ScriptableObject` with its `Item Object` property set to the prefab that contains the `ItemInstance` component.   
 
-## Prefab
-HandGizmo
-
-## ItemInstanceData
-
-## ItemInstanceDataHandler
-
-## ItemInstancePackage
+Its `InitItem` method is called every time an item is equipped or has their pickup created. `ItemInstance` aside from creating and holding almost every class under this header it handles item position and some RPCs for `Item`s.  
 
 ## ItemInstanceHandler
+`ItemInstanceHandler` caches `ItemInstance`s with their GUID until they get destroyed, then allows you to register and call RPCs using the `ItemInstance`'s GUID  
+
+## ItemInstanceData
+`ItemInstanceData` is created by the method calling PickupHandler.CreatePickup if it's the first time the Pickup is created.    
+`ItemInstanceData` holds all of an item's data entries and is the serialization / deserialization master which will call your entries' respective serialization methods   
+
+## ItemInstanceDataHandler 
+`ItemInstanceDataHandler ` caches `ItemInstanceData`s with their GUID until the `Pickup` gets disabled or `InventorySlot.ClearLocal` gets called (unsure what it does), then allows you to get any `ItemInstanceData` by their GUID   
+
+## ItemDataEntry
+`ItemDataEntry`s are for persistent data you want to be synced with other players and kept on the item as it gets dropped. All the data gets serialized and deserialized the way you defined it.  
+A "dirty" `ItemDataEntry` is an `ItemDataEntry` that is marked to be synced with other players.   
+
+Once an `ItemInstanceBehaviour` `ConfigItem` method gets called, remember to `TryGetEntry` your `ItemDataEntry` as it could already be instantiated, otherwise add an `ItemDataEntry` to your `ItemInstanceData`.   
+
+## ItemInstancePackage
+Package to serialize, deserialize and send relevant data about an ItemInstance through an RPC.  
 
 ## ItemInstanceBehaviour
-Inited from ItemInstance when it is created, sits on prefab  
+Its `ConfigItem` method is called every time `InitItem` is called.    
+`MonoBehaviour` base class. Contains `ConfigItem` method that is called every time a Pickup is created, thus where you create/get your `ItemDataEntry`s and do other item specific behaviour.  
 
 ## Item
 Item's `ID`s are `byte`s, IDs `0 ~ 60` are used, thus I recommend leaving IDs `0 ~ 100/150` reserved for base game. If you are using ItemIDPatcher I suggest leaving IDs `0 ~ 255` reserved for the base game as IDs are modified by the patcher to use `int`, making it possible to leave the original range untouched.  
@@ -23,8 +35,12 @@ Items also use `PersistentID`s which are version 4 UUID strings. They are not pa
 
 For this library's intents and purposes, an `Item` doesn't need and shouldn't have their `ID` property defined, as they will be set once assigned with the library.  
   
-  
-Todo: ScriptableObject, can be created from W/Item / Display Name / Budget / Hold, alternative hold
+Alternative transforms are transforms that are used whenever a player holds the aim button or a player is being forced to aim.  
+Items are ScriptableObjects that are created separate from their prefabs with their `ItemObject` property set to the prefab.    
+`DisplayName` is used for the text when you hover over a Pickup and for displaying on the `Shop`.   
+
+`BudgetCost` is the Artifact counterpart to `ToolBudgetCost`, both is how much it will cost from the game's spawn budget to spawn the Item. As of yet it is unknown to me the exact budgets and how high it goes.  
+
 ### Rarities
 `ToolRarity` is used in `RoundSpawnerTools` and uses `Enum`s to dictate their rarity, `rarity` is used in `RoundArtifactSpawner` and uses `float`s instead  
 The enums converts to normal rarity floats, which are as follows:  
@@ -40,6 +56,9 @@ The enums converts to normal rarity floats, which are as follows:
 - Mythic: .01f  
 
 ## ItemDatabase
+Masterlist of all `Item`s, data in this database is used to communicate about `Item` `ScriptableObject`s. To add an item you need to add it to the `SingletonAsset<ItemDatabase>.Instance.Objects` list.  
+
+This library handles adding to the database for you.  
 
 # PickupHandler
 
