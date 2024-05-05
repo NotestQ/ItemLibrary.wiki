@@ -73,6 +73,7 @@ Spawns tools in patrol points, possible spawns assigned by populate, never used
 Spawns artifacts in patrol points, possible spawns assigned in prefab
 
 ## ArtifactSpawner
+Instantiates the artifacts/tools requested from the above `RoundSpawner`s. Further purpose is unknown to me as of yet.  
 
 # ShopHandler
 
